@@ -6,37 +6,38 @@
 <title>FillExact — Pump Screen Prototype</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #EAF3FC; color: #023866; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 12px 40px; }
-  header { text-align: center; margin-bottom: 10px; background: #023866; border-radius: 16px; padding: 18px 26px; width: 100%; max-width: 560px; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: linear-gradient(180deg, #0B1520 0%, #122335 100%); color: #F4EFE3; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 12px 40px; }
+  header { text-align: center; margin-bottom: 10px; background: linear-gradient(180deg, #0A2C49, #062238); border: 1px solid rgba(232,201,122,.45); border-radius: 16px; padding: 18px 26px; width: 100%; max-width: 560px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
   header h1 { font-size: 28px; letter-spacing: .5px; color: #ffffff; }
-  header h1 span { color: #8EC9F5; }
+  header h1 span { color: #E8C97A; }
   header p { color: #DCE9F5; font-size: 14px; margin-top: 4px; }
   .benefits { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 560px; margin: 6px 0 14px; }
-  .benefits div { background: #ffffff; border: 1px solid #C9D8E8; color: #023866; border-radius: 999px; font-size: 12.5px; padding: 6px 12px; font-weight: 600; }
-  .pump { background: #101318; border: 3px solid #000000; border-radius: 22px; width: 100%; max-width: 560px; padding: 12px; box-shadow: 0 14px 44px rgba(2,56,102,.35); display: flex; gap: 10px; align-items: stretch; }
+  .benefits div { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); color: #F4EFE3; border-radius: 999px; font-size: 12.5px; padding: 6px 12px; font-weight: 600; }
+  .pump { background: linear-gradient(160deg, #22262c 0%, #0b0d10 100%); border: 3px solid #000000; border-radius: 26px; width: 100%; max-width: 560px; padding: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.55); display: flex; gap: 10px; align-items: stretch; }
   .rail { display: flex; flex-direction: column; gap: 12px; justify-content: flex-start; padding-top: 44px; }
-  .rail button { width: 58px; min-height: 58px; background: #F5EFE0; color: #8a8574; border: 2px solid #cfc9b4; border-bottom: 4px solid #b7b09a; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 1.3; padding: 4px 3px; cursor: pointer; }
+  .rail button { width: 58px; min-height: 58px; background: linear-gradient(180deg, #FBF7EA 0%, #E7DFC6 100%); color: #8a8574; border: 2px solid #b9b198; border-bottom: 4px solid #a29a7f; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 1.3; padding: 4px 3px; cursor: pointer; box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(0,0,0,.45); }
   .rail button:active { transform: translateY(1px); border-bottom-width: 2px; }
   .rail button.off { opacity: .28; cursor: default; }
   .pump section { flex: 1; min-width: 0; }
-  .pump section { background: linear-gradient(180deg, #2CA9E0 0%, #1B8ACB 100%); color: #ffffff; border-radius: 12px; padding: 14px 16px 16px; min-height: 500px; display: none; flex-direction: column; position: relative; }
-  .pump section:not(.hidden) { display: flex; }
+  .pump section { background: linear-gradient(165deg, #0A3556 0%, #062740 55%, #041E33 100%); color: #F4EFE3; border-radius: 12px; padding: 14px 16px 16px; min-height: 500px; display: none; flex-direction: column; position: relative; box-shadow: inset 0 0 60px rgba(0,0,0,.35); }
+  .pump section:not(.hidden) { display: flex; animation: fadeSlide .35s ease; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .screenbar { display: none; }
   .screenbar .logo { font-size: 19px; font-weight: 800; font-style: italic; color: #023866; letter-spacing: .2px; }
   .screenbar .logo span { color: #059A52; }
   .screenbar .clock { font-size: 12.5px; color: #33475c; font-weight: 600; }
-  #s-welcome { background: linear-gradient(180deg, #2CA9E0 0%, #1B8ACB 100%); color: #ffffff; }
+  #s-welcome { background: linear-gradient(165deg, #0A3556 0%, #062740 55%, #041E33 100%); color: #F4EFE3; }
   #s-welcome .screenbar .logo { color: #ffffff; }
   #s-welcome .screenbar .clock { color: #DCE9F5; }
-  #s-welcome h2 { color: #FFF2AE; font-size: 38px; }
-  #s-welcome .sub { color: #EAF7FF; }
-  .screen-label { text-align: center; color: #D8F2FF; font-size: 11.5px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; font-weight: 700; display: block; }
-  #s-welcome .screen-label { display: block; color: #D8F2FF; }
-  h2 { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 8px; color: #FFF2AE; }
-  .sub { text-align: center; color: #EAF7FF; font-size: 14.5px; margin-bottom: 16px; line-height: 1.45; }
-  .edge { position: absolute; font-size: 13px; font-weight: 700; color: #ffffff; max-width: 118px; line-height: 1.3; text-shadow: 0 1px 2px rgba(0,60,110,.45); z-index: 3; }
-  .edge.l { left: 8px; text-align: left; }
-  .edge.r { right: 8px; text-align: right; }
+  #s-welcome h2 { color: #F7F1DE; font-size: 46px; letter-spacing: 1px; }
+  #s-welcome .sub { color: #C7D6E2; }
+  .screen-label { text-align: center; color: #C9A86A; font-size: 11.5px; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 10px; font-weight: 700; display: block; }
+  #s-welcome .screen-label { display: block; color: #C9A86A; }
+  h2 { text-align: center; font-size: 25px; font-weight: 700; margin-bottom: 8px; color: #F7F1DE; font-family: Georgia, "Times New Roman", serif; letter-spacing: .5px; }
+  .sub { text-align: center; color: #C7D6E2; font-size: 14.5px; margin-bottom: 16px; line-height: 1.45; }
+  .edge { position: absolute; font-size: 13px; font-weight: 600; letter-spacing: .4px; color: #F7F1DE; max-width: 118px; line-height: 1.3; z-index: 3; }
+  .edge.l { left: 8px; text-align: left; border-left: 2px solid #C9A86A; padding-left: 8px; }
+  .edge.r { right: 8px; text-align: right; border-right: 2px solid #C9A86A; padding-right: 8px; }
   .edge.row1 { top: 64px; } .edge.row2 { top: 134px; } .edge.row3 { top: 204px; } .edge.row4 { top: 274px; }
   .pump section .option, .pump section .amount, .pump section .custom, .pump section .tap, .pump section .blue, .pump section .backbtn, .pump section .lang, .pump section .stop, .pump section .ghost { display: none !important; }
   .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
@@ -55,23 +56,28 @@
   .backbtn { align-self: flex-start; width: auto !important; margin-top: auto; background: #ffffff; color: #14232E; border: 1.5px solid #C9D8E8; border-radius: 10px; padding: 9px 20px; font-size: 15.5px; box-shadow: 0 1px 3px rgba(20,35,46,.06); }
   .lang { background: transparent; color: #14232E; font-size: 16px; padding: 10px 4px; width: 100%; font-weight: 600; text-align: left; margin-top: auto; }
   .display { background: transparent; border-radius: 12px; padding: 6px 4px; text-align: center; margin-bottom: 16px; }
-  .display .big { font-size: 44px; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
-  .display .gal { font-size: 22px; color: #ffffff; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .display .note { color: #EAF7FF; font-size: 14px; margin-top: 8px; line-height: 1.5; }
-  .stats { margin-top: 14px; text-align: left; font-size: 15.5px; line-height: 2; color: #ffffff; border-top: 1px solid rgba(255,255,255,.4); }
-  .stats .row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.4); }
+  .display .big { font-size: 46px; font-weight: 700; letter-spacing: 1px; color: #ffffff; font-variant-numeric: tabular-nums; }
+  .display .gal { font-size: 22px; color: #C7D6E2; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .display .note { color: #C7D6E2; font-size: 14px; margin-top: 8px; line-height: 1.5; }
+  .stats { margin-top: 14px; text-align: left; font-size: 15.5px; line-height: 2; color: #F4EFE3; border-top: 1px solid rgba(255,255,255,.16); }
+  .stats .row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.16); }
   .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-  .keypad button { background: #ffffff; color: #14232E; font-size: 24px; padding: 13px 0; border: 1.5px solid #C9D8E8; }
-  .entry { background: #ffffff; border: 1.5px solid #C9D8E8; border-radius: 12px; font-size: 38px; font-weight: 800; text-align: center; padding: 10px; margin-bottom: 14px; color: #14232E; font-variant-numeric: tabular-nums; }
+  .keypad button { background: rgba(255,255,255,.06); color: #F7F1DE; font-size: 24px; padding: 13px 0; border: 1px solid rgba(255,255,255,.25); }
+  .entry { background: rgba(0,0,0,.25); border: 1px solid rgba(232,201,122,.5); border-radius: 12px; font-size: 38px; font-weight: 800; text-align: center; padding: 10px; margin-bottom: 14px; color: #ffffff; font-variant-numeric: tabular-nums; }
   .stop { background: #FC2A27; color: #fff; font-size: 21px; padding: 15px 0; width: 100%; margin-top: auto; }
-  .bar { height: 18px; background: rgba(255,255,255,.35); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
-  .bar div { height: 100%; background: #FFD94D; width: 0%; transition: width .15s linear; border-radius: 999px; }
+  .bar { height: 6px; background: rgba(255,255,255,.18); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+  .bar div { height: 100%; background: linear-gradient(90deg, #C9A86A, #E8C97A); width: 0%; transition: width .15s linear; border-radius: 999px; }
   .receipt { background: #ffffff; color: #14232E; border: 1.5px solid #C9D8E8; border-radius: 10px; padding: 18px; font-size: 15.5px; line-height: 1.75; margin-bottom: 16px; }
   .receipt h3 { text-align: center; margin-bottom: 8px; }
   .receipt .row { display: flex; justify-content: space-between; }
-  .big-icon { font-size: 54px; text-align: center; margin: 10px 0 12px; color: #FFF2AE; }
-  .simstrip { width: 100%; max-width: 430px; margin-top: 14px; border: 2px dashed #7d8fa3; border-radius: 12px; padding: 10px 12px; background: #f4f8fb; }
-  .simstrip p { font-size: 11.5px; color: #4A6B8A; text-align: center; margin-bottom: 8px; }
+  .big-icon { font-size: 54px; text-align: center; margin: 10px 0 12px; color: #E8C97A; }
+  .tiles { display: flex; gap: 12px; margin-top: 22px; }
+  .tile { flex: 1; background: rgba(255,255,255,.05); border: 1px solid rgba(232,201,122,.35); border-radius: 14px; padding: 18px 10px; text-align: center; }
+  .tile .t-ic { font-size: 30px; color: #E8C97A; }
+  .tile .t-t { font-weight: 700; color: #F7F1DE; margin-top: 8px; font-size: 16.5px; }
+  .tile .t-s { font-size: 12px; color: #C7D6E2; margin-top: 4px; line-height: 1.45; }
+  .simstrip { width: 100%; max-width: 560px; margin-top: 14px; border: 2px dashed #46586a; border-radius: 12px; padding: 10px 12px; background: #131c26; }
+  .simstrip p { font-size: 11.5px; color: #9FB4C6; text-align: center; margin-bottom: 8px; }
   .hw-row { display: flex; gap: 10px; }
   .cardslot { flex: 0 0 86px; background: #39424c; color: #cfd8e0; border-radius: 8px; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; padding: 8px 6px; }
   .cardslot .slot { height: 6px; background: #10131a; border-radius: 3px; margin: 8px 4px 4px; box-shadow: inset 0 0 0 1px #6b7684; }
@@ -87,10 +93,10 @@
   .gradebar small { font-size: 10.5px; font-weight: 600; color: #39424c; display: block; }
   .gradebar .y { background: #fdf3c4; } .gradebar .r { background: #fbd9d9; } .gradebar .g { background: #d5ecd9; }
   .hwhint { font-size: 11px; color: #2c3844; text-align: center; margin-top: 8px; }
-  .settings { margin-top: 18px; text-align: center; color: #4A6B8A; font-size: 14px; }
-  .settings input { width: 80px; padding: 6px; border-radius: 6px; border: 1px solid #C9D8E8; background: #ffffff; color: #023866; font-size: 15px; text-align: center; }
+  .settings { margin-top: 18px; text-align: center; color: #9FB4C6; font-size: 14px; }
+  .settings input { width: 80px; padding: 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #F7F1DE; font-size: 15px; text-align: center; }
   .hidden { display: none !important; }
-  footer { margin-top: 16px; color: #5B7A99; font-size: 13px; text-align: center; max-width: 430px; }
+  footer { margin-top: 16px; color: #8FA6B8; font-size: 13px; text-align: center; max-width: 560px; }
 </style>
 </head>
 <body>
@@ -103,7 +109,7 @@
   <div data-i18n="b2">🛡 No large authorization hold</div>
   <div data-i18n="b3">▦ Simple on-screen options</div>
   <div data-i18n="b4">⛽ Pay only for what you choose</div>
-  <div data-i18n="b5">▦ Costco-style pump screen</div>
+  <div data-i18n="b5">✦ Industry grade, luxury feel</div>
 </div>
 
 <div class="pump">
@@ -121,8 +127,11 @@
     <p class="sub" data-i18n="welcomeSub">How would you like to fuel today?</p>
     <button class="tap" onclick="go('card')">⛽ <span data-i18n="useFillExact">Use FillExact</span></button>
     <button class="blue" onclick="go('inside')">💵 <span data-i18n="payInside">Pay Inside</span></button>
-    <div style="font-size:52px;text-align:center;margin-top:34px">⛽</div>
-    <p class="sub" data-i18n="sideKeysHint">Choose with the side keys beside the screen.</p>
+    <div class="tiles">
+      <div class="tile"><div class="t-ic">⛽</div><div class="t-t">Use FillExact</div><div class="t-s">Prepay by amount, or fill tank</div></div>
+      <div class="tile"><div class="t-ic">🏪</div><div class="t-t">Pay Inside</div><div class="t-s">Cash and card at the counter</div></div>
+    </div>
+    <p class="sub" data-i18n="sideKeysHint" style="margin-top:16px">Choose with the side keys beside the screen.</p>
     <div class="edge r row1">Use FillExact</div>
     <div class="edge r row2">Pay Inside</div>
   </section>
@@ -349,7 +358,7 @@
   <span data-i18n="demoPrice">Demo price per gallon</span>: $ <input id="ppg" type="number" step="0.01" min="1" value="3.29" onchange="ppgChange()">
 </div>
 
-<footer data-i18n="footer">Working prototype v12, screen-only (welcome: Use FillExact or Pay Inside), modeled on the Costco Gilbarco pump screen in Gifty's Nov 29, 2026 photo: bright blue display, big cream Welcome, blank cream soft keys with the choices labeled on the screen beside each key. The same core flow serves Kwik Trip. A pump-screen simulator for demonstration only. It does not process payments or control a real dispenser.</footer>
+<footer data-i18n="footer">Working prototype v13, screen-only. The Costco Gilbarco pump model with a luxury finish: deep navy glass display, blank cream soft keys with the choices labeled on the screen beside each key, muted gold accents, one idea per screen. The same core flow serves Kwik Trip and Costco. A pump-screen simulator for demonstration only. It does not process payments or control a real dispenser.</footer>
 
 <script>
   var mode = "prepay";    // "prepay" or "filltank"
@@ -362,7 +371,7 @@
   var gradeOffset = 0;
 
   var T = {
-    en: { tagline: "Prepay by amount or fill tank. Choose how you want to fuel.", b1: "💵 Better budget control", b2: "🛡 No large authorization hold", b3: "▦ Simple on-screen options", b4: "⛽ Pay only for what you choose", b5: "▦ Costco-style pump screen",
+    en: { tagline: "Prepay by amount or fill tank. Choose how you want to fuel.", b1: "💵 Better budget control", b2: "🛡 No large authorization hold", b3: "▦ Simple on-screen options", b4: "⛽ Pay only for what you choose", b5: "✦ Industry grade, luxury feel",
       welcome: "Welcome", welcomeSub: "How would you like to fuel today?", useFillExact: "Use FillExact", sideKeysHint: "Choose with the side keys beside the screen.", cardPrompt: "Insert or Tap Your Card", cardPromptSub: "Use the card reader on the pump. FillExact starts as soon as your card is read.", cardSimNote: "In this demo, press the top right side key to simulate the pump reading your card.",
       step1of: "Step 1 · Choose", selectOption: "Select Fueling Option", selectOptionSub: "Choose how you want to fuel.", prepay: "Prepay by Amount", prepaySub: "Choose a specific amount", fillTank: "Fill Tank", fillTankSub: "Go until your tank is full (no amount needed)", payInside: "Pay Inside", payInsideSub: "Pay at the counter inside",
       step2of: "Step 2 · Amount", selectAmount: "Select Amount", selectAmountSub: "The pump stops automatically at the amount you pick.", customAmount: "Custom Amount", back: "Back",
@@ -372,10 +381,10 @@
       payInsideTitle: "Please pay inside", payInsideNote: "Tell the cashier this pump number: Pump 20. Once they authorize it, lift the nozzle and fuel.",
       fuelingInProgress: "Fueling in Progress", gallons: "gallons", amountPumped: "Amount Pumped", prepaidAmount: "Prepaid Amount", remaining: "Remaining", stopFueling: "Stop Fueling",
       doneLabel: "Done", receipt: "Receipt", optionLabel: "Option", total: "Total", pricePerGallon: "Price / gallon", charged: "Charged", done: "Done", thankYou: "Thank you",
-      demoPrice: "Demo Regular 87 price per gallon", footer: "Working prototype v12, screen-only (welcome: Use FillExact or Pay Inside), modeled on the Costco Gilbarco pump screen in Gifty's Nov 29, 2026 photo: bright blue display, big cream Welcome, blank cream soft keys with the choices labeled on the screen beside each key. The same core flow serves Kwik Trip. A pump-screen simulator for demonstration only. It does not process payments or control a real dispenser.",
+      demoPrice: "Demo Regular 87 price per gallon", footer: "Working prototype v13, screen-only. The Costco Gilbarco pump model with a luxury finish: deep navy glass display, blank cream soft keys with the choices labeled on the screen beside each key, muted gold accents, one idea per screen. The same core flow serves Kwik Trip and Costco. A pump-screen simulator for demonstration only. It does not process payments or control a real dispenser.",
       liftNozzle: "Lift the Nozzle", pressGrade: "Put the nozzle in your tank, then press your grade button on the pump. Grades vary by pump; the pump's own buttons carry them. Fueling starts when you press it.", gradeLabel: "Grade", receiptQ: "Print receipt?", receiptQSub: "Your sale is complete.", yesPrint: "Yes, print receipt", noThanks: "No, thank you", thanksTitle: "Thank You!", thanksSub: "Your sale is complete. Drive safely.", simNote: "Simulation only: these are the pump's own existing grade buttons, not part of FillExact (examples shown; grades vary by pump). They work when the screen says Lift the Nozzle.", pausedTitle: "Fueling Paused", pausedNotePrepay: "Your sale is still open. Resume to keep fueling up to your prepaid amount, or finish to close the sale. Any unused amount will not be charged.", pausedNoteFill: "Your sale is still open. Resume to keep fueling, or finish to close the sale.", resumeFueling: "Resume Fueling", finishSale: "Finish — Get Receipt", fuelNotePrepay: "The pump stops automatically when you reach your prepaid amount.", fuelNoteFill: "Filling tank... The pump will stop automatically when your tank is full.",
       receiptAuto: "Pump stopped automatically at your prepaid amount. Any unused amount was not charged.", receiptStopPrepay: "Fueling stopped. Any unused prepaid amount was not charged.", receiptFill: "Fueling stopped. You were charged only the amount pumped.", modePrepay: "Prepay by Amount", modeFill: "Fill Tank", langLabel: "Español" },
-    es: { tagline: "Prepagado por cantidad o tanque lleno. Elige cómo quieres cargar combustible.", b1: "💵 Mejor control de tu presupuesto", b2: "🛡 Sin retención grande de autorización", b3: "▦ Opciones simples en pantalla", b4: "⛽ Paga solo por lo que eliges", b5: "▦ Pantalla estilo Costco",
+    es: { tagline: "Prepagado por cantidad o tanque lleno. Elige cómo quieres cargar combustible.", b1: "💵 Mejor control de tu presupuesto", b2: "🛡 Sin retención grande de autorización", b3: "▦ Opciones simples en pantalla", b4: "⛽ Paga solo por lo que eliges", b5: "✦ Nivel industria, toque de lujo",
       welcome: "Bienvenido", welcomeSub: "¿Cómo quieres cargar combustible hoy?", useFillExact: "Usar FillExact", sideKeysHint: "Elige con las teclas laterales junto a la pantalla.", cardPrompt: "Inserta o acerca tu tarjeta", cardPromptSub: "Usa el lector de tarjetas de la bomba. FillExact empieza en cuanto se lee tu tarjeta.", cardSimNote: "En esta demostración, presiona la tecla lateral superior derecha para simular que la bomba lee tu tarjeta.",
       step1of: "Paso 1 · Elegir", selectOption: "Selecciona una opción", selectOptionSub: "Elige cómo quieres cargar combustible.", prepay: "Prepago por cantidad", prepaySub: "Elige una cantidad específica", fillTank: "Tanque lleno", fillTankSub: "Hasta que tu tanque esté lleno (sin cantidad)", payInside: "Pagar adentro", payInsideSub: "Paga en la caja adentro",
       step2of: "Paso 2 · Cantidad", selectAmount: "Selecciona la cantidad", selectAmountSub: "La bomba se detiene automáticamente en la cantidad elegida.", customAmount: "Cantidad personalizada", back: "Atrás",
@@ -385,7 +394,7 @@
       payInsideTitle: "Por favor paga adentro", payInsideNote: "Dile al cajero este número de bomba: Bomba 4. Cuando lo autorice, levanta la boquilla y carga combustible.",
       fuelingInProgress: "Cargando combustible", gallons: "galones", amountPumped: "Cantidad cargada", prepaidAmount: "Cantidad prepagada", remaining: "Restante", stopFueling: "Detener",
       doneLabel: "Listo", receipt: "Recibo", optionLabel: "Opción", total: "Total", pricePerGallon: "Precio / galón", charged: "Cobrado", done: "Listo", thankYou: "Gracias",
-      demoPrice: "Precio de demostración por galón", footer: "Prototipo funcional v12, solo pantalla, modelado en la pantalla de bomba Gilbarco de Costco de la foto de Gifty del 29 de nov. de 2026: pantalla azul brillante, teclas laterales color crema sin texto, con las opciones escritas en la pantalla junto a cada tecla. El mismo flujo sirve para Kwik Trip. Un simulador de pantalla de bomba, solo para demostración. No procesa pagos ni controla una bomba real.",
+      demoPrice: "Precio de demostración por galón", footer: "Prototipo funcional v13, solo pantalla. El modelo de bomba Gilbarco de Costco con un acabado de lujo: pantalla azul marino profundo, teclas laterales color crema sin texto con las opciones escritas en la pantalla, detalles dorados suaves. El mismo flujo sirve para Kwik Trip y Costco. Un simulador de pantalla de bomba, solo para demostración. No procesa pagos ni controla una bomba real.",
       liftNozzle: "Levanta la boquilla", pressGrade: "Pon la boquilla en tu tanque y presiona el botón de grado en la bomba. Los grados varían según la bomba. La carga empieza al presionarlo.", gradeLabel: "Tipo", receiptQ: "¿Imprimir el recibo?", receiptQSub: "Tu compra está completa.", yesPrint: "Sí, imprimir el recibo", noThanks: "No, gracias", thanksTitle: "¡Gracias!", thanksSub: "Tu compra está completa. Maneja con cuidado.", simNote: "Solo simulación: estos son los botones de grado que la bomba ya tiene, no son parte de FillExact (ejemplos; los grados varían). Funcionan cuando la pantalla dice Levanta la boquilla.", pausedTitle: "Carga en pausa", pausedNotePrepay: "Tu venta sigue abierta. Continúa para seguir cargando hasta tu cantidad prepagada, o termina para cerrar la venta. Lo no usado no se cobrará.", pausedNoteFill: "Tu venta sigue abierta. Continúa para seguir cargando, o termina para cerrar la venta.", resumeFueling: "Continuar cargando", finishSale: "Terminar — Ver recibo", fuelNotePrepay: "La bomba se detiene automáticamente cuando alcanzas tu cantidad prepagada.", fuelNoteFill: "Llenando el tanque... La bomba se detendrá automáticamente cuando tu tanque esté lleno.",
       receiptAuto: "La bomba se detuvo automáticamente en tu cantidad prepagada. Lo no usado no se cobró.", receiptStopPrepay: "Carga detenida. La cantidad prepagada no usada no se cobró.", receiptFill: "Carga detenida. Se te cobró solo la cantidad cargada.", modePrepay: "Prepago por cantidad", modeFill: "Tanque lleno", langLabel: "English" }
   };
