@@ -1,599 +1,306 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FillExact — Pump Screen Prototype</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FillExact | Pump Simulator</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: linear-gradient(180deg, #0B1520 0%, #122335 100%); color: #F4EFE3; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 12px 40px; }
-  header { text-align: center; margin-bottom: 10px; background: linear-gradient(180deg, #0A2C49, #062238); border: 1px solid rgba(232,201,122,.45); border-radius: 16px; padding: 18px 26px; width: 100%; max-width: 560px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-  header h1 { font-size: 28px; letter-spacing: .5px; color: #ffffff; }
-  header h1 span { color: #E8C97A; }
-  header p { color: #DCE9F5; font-size: 14px; margin-top: 4px; }
-  .benefits { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 560px; margin: 6px 0 14px; }
-  .benefits div { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); color: #F4EFE3; border-radius: 999px; font-size: 12.5px; padding: 6px 12px; font-weight: 600; }
-  .pump { background: linear-gradient(160deg, #22262c 0%, #0b0d10 100%); border: 3px solid #000000; border-radius: 26px; width: 100%; max-width: 560px; padding: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.55); display: flex; gap: 10px; align-items: stretch; }
-  .rail { display: flex; flex-direction: column; gap: 12px; justify-content: flex-start; padding-top: 44px; }
-  .rail button { width: 58px; min-height: 58px; background: linear-gradient(180deg, #FBF7EA 0%, #E7DFC6 100%); color: #8a8574; border: 2px solid #b9b198; border-bottom: 4px solid #a29a7f; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 1.3; padding: 4px 3px; cursor: pointer; box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(0,0,0,.45); }
-  .rail button:active { transform: translateY(1px); border-bottom-width: 2px; }
-  .rail button.off { opacity: .28; cursor: default; }
-  .pump section { flex: 1; min-width: 0; }
-  .pump section { background: linear-gradient(165deg, #0A3556 0%, #062740 55%, #041E33 100%); color: #F4EFE3; border-radius: 12px; padding: 14px 16px 16px; min-height: 500px; display: none; flex-direction: column; position: relative; box-shadow: inset 0 0 60px rgba(0,0,0,.35); }
-  .pump section:not(.hidden) { display: flex; animation: fadeSlide .35s ease; }
-  @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .screenbar { display: none; }
-  .screenbar .logo { font-size: 19px; font-weight: 800; font-style: italic; color: #023866; letter-spacing: .2px; }
-  .screenbar .logo span { color: #059A52; }
-  .screenbar .clock { font-size: 12.5px; color: #33475c; font-weight: 600; }
-  #s-welcome { background: linear-gradient(165deg, #0A3556 0%, #062740 55%, #041E33 100%); color: #F4EFE3; }
-  #s-welcome .screenbar .logo { color: #ffffff; }
-  #s-welcome .screenbar .clock { color: #DCE9F5; }
-  #s-welcome h2 { color: #F7F1DE; font-size: 24px; letter-spacing: 1px; }
-  #s-welcome .sub { color: #C7D6E2; }
-  .screen-label { text-align: center; color: #C9A86A; font-size: 11.5px; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 10px; font-weight: 700; display: block; }
-  #s-welcome .screen-label { display: block; color: #C9A86A; }
-  h2 { text-align: center; font-size: 25px; font-weight: 700; margin-bottom: 8px; color: #F7F1DE; font-family: Georgia, "Times New Roman", serif; letter-spacing: .5px; }
-  .sub { text-align: center; color: #C7D6E2; font-size: 14.5px; margin-bottom: 16px; line-height: 1.45; }
-  .edge { position: absolute; font-size: 13px; font-weight: 600; letter-spacing: .4px; color: #F7F1DE; max-width: 118px; line-height: 1.3; z-index: 3; }
-  .edge.l { left: 8px; text-align: left; border-left: 2px solid #C9A86A; padding-left: 8px; }
-  .edge.r { right: 8px; text-align: right; border-right: 2px solid #C9A86A; padding-right: 8px; }
-  .edge.row1 { top: 64px; } .edge.row2 { top: 134px; } .edge.row3 { top: 204px; } .edge.row4 { top: 274px; }
-  .pump section .option, .pump section .amount, .pump section .custom, .pump section .tap, .pump section .blue, .pump section .backbtn, .pump section .lang, .pump section .stop, .pump section .ghost { display: none !important; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px; font-weight: 700; }
-  .amount { background: #ffffff; color: #14232E; font-size: 22px; padding: 16px 0; border: 1.5px solid #C9D8E8; box-shadow: 0 1px 3px rgba(20,35,46,.08); font-weight: 600; }
-  .amount:active { background: #EAF3FC; }
-  .wide { grid-column: 1 / -1; }
-  .option { display: block; width: 100%; text-align: left; background: #ffffff; color: #14232E; border: 1.5px solid #C9D8E8; box-shadow: 0 1px 3px rgba(20,35,46,.06); padding: 15px 16px; margin-bottom: 12px; font-size: 18px; font-weight: 600; }
-  .option small { display: block; font-weight: 500; color: #4A6B8A; font-size: 13.5px; margin-top: 3px; }
-  .option.primary { border: 2px solid #059A52; background: #E8F6ED; }
-  .custom { background: #ffffff; color: #14232E; font-size: 17px; font-weight: 600; padding: 15px 0; border: 1.5px solid #C9D8E8; box-shadow: 0 1px 3px rgba(20,35,46,.06); margin-top: 10px; width: 100%; }
-  .tap { background: #059A52; color: #fff; font-size: 20px; padding: 17px 0; width: 100%; border-radius: 12px; }
-  .blue { background: #026AC1; color: #fff; font-size: 19px; padding: 16px 0; width: 100%; border-radius: 12px; }
-  .ghost { background: transparent; color: #5B7A99; font-size: 15.5px; padding: 12px; width: 100%; font-weight: 600; }
-  #s-welcome .ghost { color: #DCE9F5; }
-  .backbtn { align-self: flex-start; width: auto !important; margin-top: auto; background: #ffffff; color: #14232E; border: 1.5px solid #C9D8E8; border-radius: 10px; padding: 9px 20px; font-size: 15.5px; box-shadow: 0 1px 3px rgba(20,35,46,.06); }
-  .lang { background: transparent; color: #14232E; font-size: 16px; padding: 10px 4px; width: 100%; font-weight: 600; text-align: left; margin-top: auto; }
-  .display { background: transparent; border-radius: 12px; padding: 6px 4px; text-align: center; margin-bottom: 16px; }
-  .display .big { font-size: 46px; font-weight: 700; letter-spacing: 1px; color: #ffffff; font-variant-numeric: tabular-nums; }
-  .display .gal { font-size: 22px; color: #C7D6E2; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .display .note { color: #C7D6E2; font-size: 14px; margin-top: 8px; line-height: 1.5; }
-  .stats { margin-top: 14px; text-align: left; font-size: 15.5px; line-height: 2; color: #F4EFE3; border-top: 1px solid rgba(255,255,255,.16); }
-  .stats .row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.16); }
-  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-  .keypad button { background: rgba(255,255,255,.06); color: #F7F1DE; font-size: 24px; padding: 13px 0; border: 1px solid rgba(255,255,255,.25); }
-  .entry { background: rgba(0,0,0,.25); border: 1px solid rgba(232,201,122,.5); border-radius: 12px; font-size: 38px; font-weight: 800; text-align: center; padding: 10px; margin-bottom: 14px; color: #ffffff; font-variant-numeric: tabular-nums; }
-  .stop { background: #FC2A27; color: #fff; font-size: 21px; padding: 15px 0; width: 100%; margin-top: auto; }
-  .bar { height: 6px; background: rgba(255,255,255,.18); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
-  .bar div { height: 100%; background: linear-gradient(90deg, #C9A86A, #E8C97A); width: 0%; transition: width .15s linear; border-radius: 999px; }
-  .receipt { background: #ffffff; color: #14232E; border: 1.5px solid #C9D8E8; border-radius: 10px; padding: 18px; font-size: 15.5px; line-height: 1.75; margin-bottom: 16px; }
-  .receipt h3 { text-align: center; margin-bottom: 8px; }
-  .receipt .row { display: flex; justify-content: space-between; }
-  .big-icon { font-size: 54px; text-align: center; margin: 10px 0 12px; color: #E8C97A; }
-  .welcome-instructions { margin-top: 258px; }
-  #s-welcome .edge.row1 { color: #E8C97A; }
-  #s-card .big-icon, #s-confirm .display { margin-top: 30px; }
-  #s-card .sub { margin-bottom: 8px; }
-  #s-amount .sub { margin-top: 258px; }
-  #s-custom .entry { margin-top: 34px; }
-  #s-custom .keypad { margin-inline: 30px; }
-  @media (max-width: 420px) {
-    .pump { gap: 6px; padding: 8px; }
-    .rail button { width: 32px; }
-    .pump section { padding-inline: 10px; }
-    .edge { max-width: 90px; font-size: 12px; }
-  }
-  .tiles { display: flex; gap: 12px; margin-top: 22px; }
-  .tile { flex: 1; background: rgba(255,255,255,.05); border: 1px solid rgba(232,201,122,.35); border-radius: 14px; padding: 18px 10px; text-align: center; }
-  .tile .t-ic { font-size: 30px; color: #E8C97A; }
-  .tile .t-t { font-weight: 700; color: #F7F1DE; margin-top: 8px; font-size: 16.5px; }
-  .tile .t-s { font-size: 12px; color: #C7D6E2; margin-top: 4px; line-height: 1.45; }
-  .simstrip { width: 100%; max-width: 560px; margin-top: 14px; border: 2px dashed #46586a; border-radius: 12px; padding: 10px 12px; background: #131c26; }
-  .simstrip p { font-size: 11.5px; color: #9FB4C6; text-align: center; margin-bottom: 8px; }
-  .hw-row { display: flex; gap: 10px; }
-  .cardslot { flex: 0 0 86px; background: #39424c; color: #cfd8e0; border-radius: 8px; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; padding: 8px 6px; }
-  .cardslot .slot { height: 6px; background: #10131a; border-radius: 3px; margin: 8px 4px 4px; box-shadow: inset 0 0 0 1px #6b7684; }
-  .cardslot .pin { font-size: 9px; letter-spacing: .5px; color: #9fb0c0; margin-top: 6px; }
-  .hwkeys { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-  .hwkeys button { background: #e8edf2; border: 1px solid #5d6873; border-bottom: 3px solid #5d6873; border-radius: 6px; font-size: 14px; font-weight: 700; color: #101318; padding: 7px 0; cursor: pointer; }
-  .hwkeys button:active { transform: translateY(1px); border-bottom-width: 2px; }
-  .hwkeys .clr { background: #f6d9d8; } .hwkeys .ent { background: #cdeeda; }
-  .gradebar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .gradebar button { border: 2px solid #39424c; border-bottom: 4px solid #39424c; border-radius: 8px; padding: 7px 2px 6px; cursor: pointer; font-weight: 800; color: #101318; background: #f2f5f8; }
-  .gradebar button:active { transform: translateY(1px); }
-  .gradebar .gnum { font-size: 19px; display: block; }
-  .gradebar small { font-size: 10.5px; font-weight: 600; color: #39424c; display: block; }
-  .gradebar .y { background: #fdf3c4; } .gradebar .r { background: #fbd9d9; } .gradebar .g { background: #d5ecd9; }
-  .hwhint { font-size: 11px; color: #2c3844; text-align: center; margin-top: 8px; }
-  .settings { margin-top: 18px; text-align: center; color: #9FB4C6; font-size: 14px; }
-  .settings input { width: 80px; padding: 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #F7F1DE; font-size: 15px; text-align: center; }
-  .hidden { display: none !important; }
-  footer { margin-top: 16px; color: #8FA6B8; font-size: 13px; text-align: center; max-width: 560px; }
+  :root { font-family: system-ui, sans-serif; color: #172a24; background: #e9ede6; font-synthesis: none; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+  .top { background: #102c23; color: white; }
+  .top > div, main { max-width: 780px; margin: auto; }
+  .top > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; }
+  .brand { font-size: 25px; font-weight: 800; letter-spacing: -.055em; }
+  .brand span { color: #aff980; }
+  .language { color: white; background: transparent; border: 1px solid #668076; min-height: 44px; padding: 0 15px; }
+  main { padding: clamp(16px, 4vw, 40px) 16px; }
+  .console { border: 1px solid #bec8bb; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 16px 48px #17302414; }
+  .status { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px clamp(16px, 5vw, 36px); background: #f3f6ef; border-bottom: 1px solid #dbe2d7; font-size: 14px; font-weight: 700; }
+  .demo { color: #495c52; font-weight: 600; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; padding: 0; gap: 8px; margin: 0 0 30px; }
+  .steps li { border-top: 3px solid #dbe2d7; padding-top: 7px; font-size: 13px; color: #4d6056; }
+  .steps [aria-current] { border-color: #176241; color: #125437; font-weight: 800; }
+  .content { padding: clamp(18px, 5vw, 36px); }
+  h1 { margin: 0 0 8px; font-size: clamp(27px, 6vw, 46px); line-height: 1.05; letter-spacing: -.045em; }
+  p { margin: 0 0 24px; line-height: 1.5; color: #43564c; }
+  button, input { font: inherit; }
+  button { border-radius: 10px; cursor: pointer; font-weight: 700; }
+  :focus-visible { outline: 3px solid #0065a8; outline-offset: 3px; }
+  .amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .amount { min-width: 0; min-height: clamp(70px, 16vw, 108px); border: 1px solid #92b299; background: #eaf5e7; color: #143e2b; font-size: clamp(23px, 6vw, 38px); letter-spacing: -.05em; }
+  .amount:hover, .grade:hover { background: #d8eed4; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .action { min-height: 52px; padding: 10px 18px; border: 1px solid #b6c4b8; background: white; color: #15392a; }
+  .action:hover { background: #f1f6ee; }
+  .primary { color: white; background: #176241; border-color: #176241; }
+  .primary:hover { background: #114b32; }
+  .danger { color: #882e26; border-color: #dba9a4; }
+  .pay-inside { margin-top: 18px; }
+  .total { display: block; margin: 8px 0 12px; font-size: clamp(42px, 12vw, 75px); font-weight: 800; letter-spacing: -.06em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .total small { display: block; font-size: 15px; letter-spacing: 0; color: #43564c; margin-bottom: 8px; }
+  label { display: block; font-weight: 700; margin-bottom: 8px; }
+  input { width: min(100%, 260px); min-height: 55px; padding: 10px 12px; border: 1px solid #83988b; border-radius: 10px; margin-bottom: 12px; }
+  .error { color: #882e26; }
+  .grades { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  .grade { min-height: 64px; padding: 10px; border: 1px solid #a8bca9; background: #f2f8ef; color: #143e2b; }
+  .grade small { display: block; margin-top: 3px; }
+  progress { display: block; width: 100%; height: 15px; accent-color: #176241; margin: 14px 0; }
+  dl { margin: 12px 0 20px; }
+  dl div { display: flex; justify-content: space-between; padding: 10px 0; gap: 12px; border-bottom: 1px solid #dbe2d7; }
+  dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  footer { padding: 14px 4px; color: #43564c; font-size: 13px; }
+  @media (max-width: 420px) { .actions > .action { flex: 1 1 auto; } .status { gap: 6px; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Fill<span>Exact</span>&trade;</h1>
-  <p data-i18n="tagline">Prepay by amount or fill tank. Choose how you want to fuel.</p>
-</header>
-<div class="benefits">
-  <div data-i18n="b1">💵 Better budget control</div>
-  <div data-i18n="b2">🛡 No large authorization hold</div>
-  <div data-i18n="b3">▦ Simple on-screen options</div>
-  <div data-i18n="b4">⛽ Pay only for what you choose</div>
-  <div data-i18n="b5">✦ Industry grade, luxury feel</div>
-</div>
-
-<div class="pump">
-  <div class="rail" id="rail-left">
-    <button id="sk-L1" onclick="softKey('L1')">·</button>
-    <button id="sk-L2" onclick="softKey('L2')">·</button>
-    <button id="sk-L3" onclick="softKey('L3')">·</button>
-    <button id="sk-L4" onclick="softKey('L4')">·</button>
-  </div>
-  <!-- STEP 1: WELCOME -->
-  <section id="s-welcome">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="pumpNumber">Pump 20</div>
-    <h2 data-i18n="welcome">Welcome</h2>
-    <div class="welcome-instructions">
-      <p class="sub" data-i18n="expressHint">Choose a dollar amount, tap your card and fuel at the pump.</p>
-      <p class="sub" data-i18n="sideKeysHint">Choose with the side keys beside the screen.</p>
+<header class="top"><div><div class="brand">Fill<span>Exact</span></div><button type="button" id="language" class="language" lang="es">Español</button></div></header>
+<main>
+  <article class="console">
+    <div class="status"><span data-text="pump">Pump 20</span><span class="demo" data-text="demo">Pump simulator</span></div>
+    <div class="content">
+      <ol class="steps">
+        <li data-text="amountStep">Amount</li><li data-text="payStep">Pay</li>
+        <li data-text="fuelStep">Fuel</li><li data-text="doneStep">Finish</li>
+      </ol>
+      <section id="amount">
+        <h1 tabindex="-1" data-text="choose">How much would you like to spend?</h1>
+        <p data-text="chooseHint">Pick an amount and pay right at the pump.</p>
+        <div class="amounts">
+          <button type="button" class="amount" data-amount="2000">$20</button>
+          <button type="button" class="amount" data-amount="3000">$30</button>
+          <button type="button" class="amount" data-amount="5000">$50</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="action" data-go="custom" data-text="other">Other amount</button>
+          <button type="button" class="action" id="fill" data-text="fill">Fill tank</button>
+        </div>
+        <button type="button" class="action pay-inside" data-go="inside" data-text="inside">Pay inside</button>
+      </section>
+      <section id="custom" hidden>
+        <h1 tabindex="-1" data-text="other">Other amount</h1>
+        <form id="custom-form">
+          <label for="custom-amount" data-text="customLabel">Amount in dollars ($1–$200)</label>
+          <input id="custom-amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="custom-error">
+          <p class="error" id="custom-error" role="alert" hidden data-text="customError">Enter an amount from $1 to $200, with up to two decimal places.</p>
+          <div class="actions"><button class="action primary" data-text="continue">Continue</button><button type="button" class="action" data-go="amount" data-text="back">Back</button></div>
+        </form>
+      </section>
+      <section id="pay" hidden>
+        <h1 tabindex="-1" data-text="tap">Tap your card</h1>
+        <div class="total"><small id="pay-cap"></small><span id="pay-total"></span></div>
+        <p id="pay-hint"></p>
+        <div class="actions"><button type="button" class="action primary" data-go="grade" data-text="simulate">Simulate card tap</button><button type="button" class="action" id="change-amount" data-text="change">Change amount</button></div>
+      </section>
+      <section id="grade" hidden>
+        <h1 tabindex="-1" data-text="grade">Select your fuel grade</h1>
+        <p data-text="gradeHint">At the pump, lift the nozzle and use the dispenser’s grade buttons. Select a grade below to simulate fueling.</p>
+        <div class="grades" id="grades"></div>
+        <button type="button" class="action" data-go="amount" data-text="cancel">Cancel sale</button>
+      </section>
+      <section id="fuel" hidden>
+        <h1 tabindex="-1" data-text="fueling">Fueling</h1>
+        <span class="total" id="dispensed"></span>
+        <progress id="progress" aria-label="Fueling progress" max="1" value="0"></progress>
+        <dl>
+          <div><dt data-text="gallons">Gallons</dt><dd id="gallons"></dd></div>
+          <div id="remaining-row"><dt data-text="remaining">Remaining</dt><dd id="remaining"></dd></div>
+        </dl>
+        <button type="button" class="action danger" id="pause" data-text="pause">Pause fueling</button>
+      </section>
+      <section id="paused" hidden>
+        <h1 tabindex="-1" data-text="paused">Fueling paused</h1>
+        <div class="total" id="paused-total"></div>
+        <p data-text="pauseHint">Resume fueling or finish and see your receipt.</p>
+        <div class="actions"><button type="button" class="action primary" id="resume" data-text="resume">Resume fueling</button><button type="button" class="action" id="finish" data-text="finish">Finish fueling</button></div>
+      </section>
+      <section id="receipt" hidden>
+        <h1 tabindex="-1" data-text="receipt">Your receipt</h1>
+        <p id="receipt-hint"></p>
+        <dl>
+          <div><dt data-text="charge">Simulated charge</dt><dd id="receipt-charge"></dd></div>
+          <div id="unused-row"><dt data-text="unused">Unused amount</dt><dd id="receipt-unused"></dd></div>
+          <div><dt data-text="gallons">Gallons</dt><dd id="receipt-gallons"></dd></div>
+          <div><dt data-text="fuelGrade">Fuel grade</dt><dd id="receipt-grade"></dd></div>
+        </dl>
+        <button type="button" class="action primary" data-go="amount" data-text="done">Done</button>
+      </section>
+      <section id="inside" hidden>
+        <h1 tabindex="-1" data-text="inside">Pay inside</h1>
+        <p data-text="insideHint">Tell the cashier you’re at pump 20.</p>
+        <button type="button" class="action" data-go="amount" data-text="back">Back</button>
+      </section>
     </div>
-    <div class="edge r row1" data-i18n="expressPrepay">Express Prepay</div>
-    <div class="edge r row2" data-i18n="moreOptions">More fueling options</div>
-    <div class="edge r row3" data-i18n="payInside">Pay Inside</div>
-    <div class="edge r row4" id="welcome-lang">Español</div>
-  </section>
-
-  <!-- STEP: CARD (INSTRUCTION ONLY - THE READER IS ON THE PUMP) -->
-  <section id="s-card" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="big-icon">💳</div>
-    <h2 data-i18n="cardPrompt">Insert or Tap Your Card</h2>
-    <p class="sub" data-i18n="cardPromptSub">Use the card reader on the pump. FillExact starts as soon as your card is read.</p>
-    <button class="tap" onclick="readCard()" style="font-size:44px;padding:26px">💳 📶</button>
-    <p class="sub" data-i18n="cardSimNote" style="text-align:center">In this demo, press the top right side key to simulate the pump reading your card.</p>
-    <div class="edge r row1" data-i18n="simulateCard">Simulate card tap</div>
-    <div class="edge l row4">‹ Back</div>
-    <button class="ghost backbtn" onclick="go('welcome')">‹ <span data-i18n="back">Back</span></button>
-  </section>
-
-  <!-- STEP 2: CHOOSE FUELING OPTION -->
-  <section id="s-option" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="step1of">Step 1 · Choose</div>
-    <h2 data-i18n="selectOption">Select Fueling Option</h2>
-    <p class="sub" data-i18n="selectOptionSub">Choose how you want to fuel.</p>
-    <button class="option primary" onclick="go('amount')">⛽ <span data-i18n="prepay">Prepay by Amount</span><small data-i18n="prepaySub">Choose a specific amount</small></button>
-    <button class="option" onclick="chooseFillTank()">🛢 <span data-i18n="fillTank">Fill Tank</span><small data-i18n="fillTankSub">Go until your tank is full (no amount needed)</small></button>
-    <button class="lang" onclick="toggleLang()">🌐 <span id="lang-label">Español</span></button>
-    <div class="edge r row1">Prepay by Amount</div>
-    <div class="edge r row2">Fill Tank</div>
-    <div class="edge r row4" id="edge-lang">Español</div>
-  </section>
-
-  <!-- STEP 3: SELECT AMOUNT (PREPAY) -->
-  <section id="s-amount" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="prepay">Prepay by Amount</div>
-    <h2 data-i18n="selectAmount">Select Amount</h2>
-    <p class="sub" data-i18n="selectAmountSub">The pump stops automatically at the amount you pick.</p>
-    <div class="grid">
-      <button class="amount" onclick="choose(10)">$10</button>
-      <button class="amount" onclick="choose(20)">$20</button>
-      <button class="amount" onclick="choose(30)">$30</button>
-      <button class="amount" onclick="choose(50)">$50</button>
-      <button class="amount" onclick="choose(75)">$75</button>
-      <button class="amount" onclick="choose(100)">$100</button>
-    </div>
-    <button class="custom" onclick="go('custom')">✎ <span data-i18n="customAmount">Custom Amount</span></button>
-    <div class="edge l row1">$10</div>
-    <div class="edge l row2">$20</div>
-    <div class="edge l row3">$30</div>
-    <div class="edge r row1">$50</div>
-    <div class="edge r row2">$75</div>
-    <div class="edge r row3">$100</div>
-    <div class="edge r row4">Custom Amount</div>
-    <div class="edge l row4">‹ Back</div>
-    <button class="ghost backbtn" onclick="go('option')">‹ <span data-i18n="back">Back</span></button>
-  </section>
-
-  <!-- STEP 4: CUSTOM AMOUNT -->
-  <section id="s-custom" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="customAmount">Custom Amount</div>
-    <h2 data-i18n="enterAmount">Enter your amount</h2>
-    <div class="entry" id="entry">$0</div>
-    <div class="keypad">
-      <button onclick="key(1)">1</button><button onclick="key(2)">2</button><button onclick="key(3)">3</button>
-      <button onclick="key(4)">4</button><button onclick="key(5)">5</button><button onclick="key(6)">6</button>
-      <button onclick="key(7)">7</button><button onclick="key(8)">8</button><button onclick="key(9)">9</button>
-      <button onclick="keyClear()">C</button><button onclick="key(0)">0</button><button onclick="keyBack()">⌫</button>
-    </div>
-    <button class="tap" onclick="confirmCustom()" data-i18n="confirmAmount">Confirm amount</button>
-    <div class="edge r row1">Confirm</div>
-    <div class="edge l row4">‹ Back</div>
-    <button class="ghost backbtn" onclick="go('amount')">‹ <span data-i18n="back">Back</span></button>
-  </section>
-
-  <!-- STEP 5: CONFIRM (PREPAY ONLY) -->
-  <section id="s-confirm" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="prepay">Prepay by Amount</div>
-    <h2 data-i18n="pleaseConfirm">Please Confirm</h2>
-    <div class="display">
-      <div class="note" data-i18n="fuelAmount">Fuel Amount</div>
-      <div class="big" id="confirm-amt">$50.00</div>
-      <div class="note" data-i18n="confirmNote">You will be charged up to this amount. Any unused amount will not be charged to your card.</div>
-    </div>
-    <button class="blue" onclick="confirmPrepay()" data-i18n="confirmStart">Confirm and Start Fueling</button>
-    <div class="edge r row1" id="confirm-action">Confirm &amp; Start</div>
-    <div class="edge l row4">‹ Back</div>
-    <button class="ghost backbtn" onclick="go('amount')">‹ <span data-i18n="back">Back</span></button>
-  </section>
-
-  <!-- STEP 6: FILL TANK SELECTED (NO AMOUNT TO CONFIRM) -->
-  <section id="s-filltank" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="fillTank">Fill Tank</div>
-    <div class="big-icon">⛽</div>
-    <h2 data-i18n="fillTankSelected">Fill Tank Selected</h2>
-    <p class="sub" data-i18n="fillTankNote">No amount to confirm. Lift the nozzle to start fueling. The pump will stop automatically when your tank is full.</p>
-    <button class="tap" onclick="toGrade('filltank')" data-i18n="startFueling">Lift nozzle &amp; start fueling</button>
-    <div class="edge r row1">Start Fueling</div>
-    <div class="edge l row4">‹ Back</div>
-    <button class="ghost backbtn" onclick="go('option')">‹ <span data-i18n="back">Back</span></button>
-  </section>
-
-  <!-- STEP: SELECT FUEL GRADE (AFTER CONFIRM / FILL TANK, BEFORE FUELING) -->
-  <section id="s-grade" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <h2 data-i18n="liftNozzle">Lift the Nozzle</h2>
-    <p class="sub" data-i18n="pressGrade">Put the nozzle in your tank, then press your grade button on the pump. Grades vary by pump; the pump's own buttons carry them. Fueling starts when you press it.</p>
-    <div style="font-size:64px;text-align:center;margin:18px 0">⛽</div>
-    <div class="edge l row4" data-i18n="back">Back</div>
-    <button class="ghost backbtn" id="grade-back" onclick="go('confirm')">‹ <span data-i18n="back">Back</span></button>
-  </section>
-
-  <!-- STEP 7: PAY INSIDE -->
-  <section id="s-inside" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="payInside">Pay Inside</div>
-    <div class="big-icon">🏪</div>
-    <h2 data-i18n="payInsideTitle">Please pay inside</h2>
-    <p class="sub" data-i18n="payInsideNote">Tell the cashier this pump number: Pump 20. Once they authorize it, lift the nozzle and fuel.</p>
-    <button class="tap" onclick="resetAll()" data-i18n="done">Done</button>
-    <div class="edge r row1">Done</div>
-  </section>
-
-  <!-- STEP 8: FUELING -->
-  <section id="s-fueling" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="fuelingInProgress">Fueling in Progress</div>
-    <div class="display">
-      <div class="bar"><div id="fuel-bar"></div></div>
-      <div class="big" id="fuel-amt">$0.00</div>
-      <div class="gal"><span id="fuel-gal">0.000</span> <span data-i18n="gallons">gallons</span></div>
-      <div class="stats" id="fuel-stats">
-        <div class="row"><span data-i18n="gradeLabel">Grade</span><strong id="st-grade">Regular 87</strong></div>
-        <div class="row"><span data-i18n="amountPumped">Amount Pumped</span><strong id="st-pumped">$0.00</strong></div>
-        <div class="row" id="row-prepaid"><span data-i18n="prepaidAmount">Prepaid Amount</span><strong id="st-prepaid">$50.00</strong></div>
-        <div class="row" id="row-remaining"><span data-i18n="remaining">Remaining</span><strong id="st-remaining">$50.00</strong></div>
-      </div>
-      <div class="note" id="fuel-note"></div>
-    </div>
-    <button class="stop" onclick="stopFueling()" data-i18n="stopFueling">Stop Fueling</button>
-    <div class="edge r row4">Stop</div>
-  </section>
-
-  <!-- STEP 9: PAUSED (STOP PRESSED, SALE STILL OPEN) -->
-  <section id="s-paused" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="fuelingInProgress">Fueling in Progress</div>
-    <div class="big-icon">⏸</div>
-    <h2 data-i18n="pausedTitle">Fueling Paused</h2>
-    <div class="display">
-      <div class="big" id="p-amt">$0.00</div>
-      <div class="gal"><span id="p-gal">0.000</span> <span data-i18n="gallons">gallons</span></div>
-      <div class="stats">
-        <div class="row" id="p-row-remaining"><span data-i18n="remaining">Remaining</span><strong id="p-remaining">$0.00</strong></div>
-      </div>
-      <div class="note" id="p-note"></div>
-    </div>
-    <button class="tap" onclick="resumeFueling()" data-i18n="resumeFueling">Resume Fueling</button>
-    <button class="blue" style="margin-top:10px" onclick="finishPaused()" data-i18n="finishSale">Finish — Get Receipt</button>
-    <div class="edge r row1">Resume</div>
-    <div class="edge r row2">Finish</div>
-  </section>
-
-  <!-- STEP: RECEIPT? -->
-  <section id="s-receiptq" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <h2 data-i18n="receiptQ">Print receipt?</h2>
-    <p class="sub" data-i18n="receiptQSub">Your sale is complete.</p>
-    <button class="option" onclick="go('receipt')"><span data-i18n="yesPrint">Yes, print receipt</span></button>
-    <button class="option" onclick="go('thanks')"><span data-i18n="noThanks">No, thank you</span></button>
-    <div class="edge r row1">Yes, print</div>
-    <div class="edge r row2">No, thanks</div>
-  </section>
-
-  <!-- STEP: THANK YOU -->
-  <section id="s-thanks" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <h2 data-i18n="thanksTitle">Thank You!</h2>
-    <p class="sub" data-i18n="thanksSub">Your sale is complete. Drive safely.</p>
-    <div style="font-size:64px;text-align:center;margin:18px 0">👋</div>
-    <button class="tap" onclick="resetAll()" data-i18n="done">Done</button>
-    <div class="edge r row1">Done</div>
-  </section>
-
-  <!-- STEP 10: RECEIPT -->
-  <section id="s-receipt" class="hidden">
-    <div class="screenbar"><span class="logo">Fill<span>Exact</span>&trade;</span><span class="clock">10:24 AM</span></div>
-    <div class="screen-label" data-i18n="doneLabel">Done</div>
-    <div class="receipt">
-      <h3>FillExact <span data-i18n="receipt">Receipt</span></h3>
-      <div class="row"><span data-i18n="optionLabel">Option</span><span id="r-mode">Prepay</span></div>
-      <div class="row"><span data-i18n="total">Total</span><strong id="r-total">$0.00</strong></div>
-      <div class="row"><span data-i18n="gallons">Gallons</span><span id="r-gal">0.000</span></div>
-      <div class="row"><span data-i18n="gradeLabel">Grade</span><span id="r-grade">Regular 87</span></div>
-      <div class="row"><span data-i18n="pricePerGallon">Price / gallon</span><span id="r-price">$3.29</span></div>
-      <div class="row" id="row-auth"><span data-i18n="prepaidAmount">Prepaid Amount</span><span id="r-auth">$50.00</span></div>
-      <div class="row" id="row-unused"><span data-i18n="unusedAmount">Unused amount</span><span id="r-unused">$0.00</span></div>
-      <div class="row"><span data-i18n="charged">Charged</span><strong id="r-charged">$0.00</strong></div>
-      <p style="text-align:center;color:#555;font-size:13px;margin-top:8px" id="r-note"></p>
-    </div>
-    <button class="tap" onclick="resetAll()"><span data-i18n="done">Done</span> — <span data-i18n="thankYou">Thank you</span></button>
-    <div class="edge r row1">Done</div>
-  </section>
-
-  <div class="rail" id="rail-right">
-    <button id="sk-R1" onclick="softKey('R1')">·</button>
-    <button id="sk-R2" onclick="softKey('R2')">·</button>
-    <button id="sk-R3" onclick="softKey('R3')">·</button>
-    <button id="sk-R4" onclick="softKey('R4')">·</button>
-  </div>
-</div>
-
-<div class="simstrip">
-  <p data-i18n="simNote">Simulation only: these are the pump's own existing grade buttons, not part of FillExact (examples shown; grades vary by pump). They work when the screen says "Lift the Nozzle."</p>
-  <div class="gradebar">
-    <button class="y" onclick="hwGrade('Regular 87', 0)"><span class="gnum">87</span><small id="gb-0">$3.29</small></button>
-    <button class="y" onclick="hwGrade('Unleaded 88', -0.10)"><span class="gnum">88</span><small id="gb-88">$3.19</small></button>
-    <button class="r" onclick="hwGrade('Premium 93', 0.60)"><span class="gnum">93</span><small id="gb-93">$3.89</small></button>
-    <button class="g" onclick="hwGrade('Diesel #2', 0.50)"><span class="gnum">Diesel</span><small id="gb-d">$3.79</small></button>
-  </div>
-</div>
-
-<div class="settings">
-  <span data-i18n="demoPrice">Demo price per gallon</span>: $ <input id="ppg" type="number" step="0.01" min="1" value="3.29" onchange="ppgChange()">
-</div>
-
-<footer data-i18n="footer">Pump-screen simulator. Card taps, fuel delivery and receipts are simulated.</footer>
-
+  </article>
+  <footer data-text="footer">Demo only. Card taps and fuel delivery are simulated.</footer>
+</main>
 <script>
-  var expressPrepay = false;
-  var gradeBack = "confirm";
-  var salePrice = 0;
-  var mode = "prepay";    // "prepay" or "filltank"
-  var limit = 0;          // preset dollars for prepay; 0 in fill tank mode
-  var customVal = "";
-  var timer = null;
-  var spent = 0;
-  var lang = "en";
-  var gradeName = "Regular 87";
-  var gradeOffset = 0;
-
-  var T = {
-    en: { expressPrepay: "Express Prepay", expressHint: "Choose a dollar amount, tap your card and fuel at the pump.", moreOptions: "More fueling options", pumpNumber: "Pump 20", simulateCard: "Simulate card tap", confirmAndPay: "Confirm & pay", expressCardNote: "Tap your card for up to {amount}. Your simulated charge is based on the fuel you dispense.", unusedAmount: "Unused amount", tagline: "Prepay by amount or fill tank. Choose how you want to fuel.", b1: "💵 Better budget control", b2: "🛡 No large authorization hold", b3: "▦ Simple on-screen options", b4: "⛽ Pay only for what you choose", b5: "✦ Industry grade, luxury feel",
-      welcome: "Welcome", welcomeSub: "How would you like to fuel today?", useFillExact: "Use FillExact", sideKeysHint: "Choose with the side keys beside the screen.", cardPrompt: "Insert or Tap Your Card", cardPromptSub: "Use the card reader on the pump. FillExact starts as soon as your card is read.", cardSimNote: "In this demo, press the top right side key to simulate the pump reading your card.",
-      step1of: "Step 1 · Choose", selectOption: "Select Fueling Option", selectOptionSub: "Choose how you want to fuel.", prepay: "Prepay by Amount", prepaySub: "Choose a specific amount", fillTank: "Fill Tank", fillTankSub: "Go until your tank is full (no amount needed)", payInside: "Pay Inside", payInsideSub: "Pay at the counter inside",
-      step2of: "Step 2 · Amount", selectAmount: "Select Amount", selectAmountSub: "The pump stops automatically at the amount you pick.", customAmount: "Custom Amount", back: "Back",
-      enterAmount: "Enter your amount", confirmAmount: "Confirm amount",
-      step3of: "Step 3 · Confirm", pleaseConfirm: "Please Confirm", fuelAmount: "Fuel Amount", confirmNote: "You will be charged up to this amount. Any unused amount will not be charged to your card.", confirmStart: "Confirm and Start Fueling",
-      fillTankSelected: "Fill Tank Selected", fillTankNote: "No amount to confirm. Lift the nozzle to start fueling. The pump will stop automatically when your tank is full.", startFueling: "Lift nozzle & start fueling",
-      payInsideTitle: "Please pay inside", payInsideNote: "Tell the cashier this pump number: Pump 20. Once they authorize it, lift the nozzle and fuel.",
-      fuelingInProgress: "Fueling in Progress", gallons: "gallons", amountPumped: "Amount Pumped", prepaidAmount: "Prepaid Amount", remaining: "Remaining", stopFueling: "Stop Fueling",
-      doneLabel: "Done", receipt: "Receipt", optionLabel: "Option", total: "Total", pricePerGallon: "Price / gallon", charged: "Charged", done: "Done", thankYou: "Thank you",
-      demoPrice: "Demo Regular 87 price per gallon", footer: "Pump-screen simulator. Card taps, fuel delivery and receipts are simulated.",
-      liftNozzle: "Lift the Nozzle", pressGrade: "Put the nozzle in your tank, then press your grade button on the pump. Grades vary by pump; the pump's own buttons carry them. Fueling starts when you press it.", gradeLabel: "Grade", receiptQ: "Print receipt?", receiptQSub: "Your sale is complete.", yesPrint: "Yes, print receipt", noThanks: "No, thank you", thanksTitle: "Thank You!", thanksSub: "Your sale is complete. Drive safely.", simNote: "Simulation only: these are the pump's own existing grade buttons, not part of FillExact (examples shown; grades vary by pump). They work when the screen says Lift the Nozzle.", pausedTitle: "Fueling Paused", pausedNotePrepay: "Your sale is still open. Resume to keep fueling up to your prepaid amount, or finish to close the sale. Any unused amount will not be charged.", pausedNoteFill: "Your sale is still open. Resume to keep fueling, or finish to close the sale.", resumeFueling: "Resume Fueling", finishSale: "Finish — Get Receipt", fuelNotePrepay: "The pump stops automatically when you reach your prepaid amount.", fuelNoteFill: "Filling tank... The pump will stop automatically when your tank is full.",
-      receiptAuto: "Pump stopped automatically at your prepaid amount. Any unused amount was not charged.", receiptStopPrepay: "Fueling stopped. Any unused prepaid amount was not charged.", receiptFill: "Fueling stopped. You were charged only the amount pumped.", modePrepay: "Prepay by Amount", modeFill: "Fill Tank", langLabel: "Español" },
-    es: { expressPrepay: "Prepago rápido", expressHint: "Elige un monto, acerca tu tarjeta y carga combustible en la bomba.", moreOptions: "Más opciones", pumpNumber: "Bomba 20", simulateCard: "Simular pago", confirmAndPay: "Confirmar y pagar", expressCardNote: "Acerca tu tarjeta para autorizar hasta {amount}. El cargo simulado se basa en el combustible que cargas.", unusedAmount: "Monto sin usar", tagline: "Prepagado por cantidad o tanque lleno. Elige cómo quieres cargar combustible.", b1: "💵 Mejor control de tu presupuesto", b2: "🛡 Sin retención grande de autorización", b3: "▦ Opciones simples en pantalla", b4: "⛽ Paga solo por lo que eliges", b5: "✦ Nivel industria, toque de lujo",
-      welcome: "Bienvenido", welcomeSub: "¿Cómo quieres cargar combustible hoy?", useFillExact: "Usar FillExact", sideKeysHint: "Elige con las teclas laterales junto a la pantalla.", cardPrompt: "Inserta o acerca tu tarjeta", cardPromptSub: "Usa el lector de tarjetas de la bomba. FillExact empieza en cuanto se lee tu tarjeta.", cardSimNote: "En esta demostración, presiona la tecla lateral superior derecha para simular que la bomba lee tu tarjeta.",
-      step1of: "Paso 1 · Elegir", selectOption: "Selecciona una opción", selectOptionSub: "Elige cómo quieres cargar combustible.", prepay: "Prepago por cantidad", prepaySub: "Elige una cantidad específica", fillTank: "Tanque lleno", fillTankSub: "Hasta que tu tanque esté lleno (sin cantidad)", payInside: "Pagar adentro", payInsideSub: "Paga en la caja adentro",
-      step2of: "Paso 2 · Cantidad", selectAmount: "Selecciona la cantidad", selectAmountSub: "La bomba se detiene automáticamente en la cantidad elegida.", customAmount: "Cantidad personalizada", back: "Atrás",
-      enterAmount: "Ingresa tu cantidad", confirmAmount: "Confirmar cantidad",
-      step3of: "Paso 3 · Confirmar", pleaseConfirm: "Por favor confirma", fuelAmount: "Cantidad de combustible", confirmNote: "Se te cobrará hasta esta cantidad. Cualquier cantidad no usada no se cargará a tu tarjeta.", confirmStart: "Confirmar y empezar a cargar",
-      fillTankSelected: "Tanque lleno seleccionado", fillTankNote: "No hay cantidad que confirmar. Levanta la boquilla para empezar. La bomba se detendrá automáticamente cuando tu tanque esté lleno.", startFueling: "Levanta la boquilla y empieza",
-      payInsideTitle: "Por favor paga adentro", payInsideNote: "Dile al cajero este número de bomba: Bomba 20. Cuando lo autorice, levanta la boquilla y carga combustible.",
-      fuelingInProgress: "Cargando combustible", gallons: "galones", amountPumped: "Cantidad cargada", prepaidAmount: "Cantidad prepagada", remaining: "Restante", stopFueling: "Detener",
-      doneLabel: "Listo", receipt: "Recibo", optionLabel: "Opción", total: "Total", pricePerGallon: "Precio / galón", charged: "Cobrado", done: "Listo", thankYou: "Gracias",
-      demoPrice: "Precio de demostración por galón", footer: "Simulador de pantalla. Los pagos, la carga de combustible y los recibos son simulados.",
-      liftNozzle: "Levanta la boquilla", pressGrade: "Pon la boquilla en tu tanque y presiona el botón de grado en la bomba. Los grados varían según la bomba. La carga empieza al presionarlo.", gradeLabel: "Tipo", receiptQ: "¿Imprimir el recibo?", receiptQSub: "Tu compra está completa.", yesPrint: "Sí, imprimir el recibo", noThanks: "No, gracias", thanksTitle: "¡Gracias!", thanksSub: "Tu compra está completa. Maneja con cuidado.", simNote: "Solo simulación: estos son los botones de grado que la bomba ya tiene, no son parte de FillExact (ejemplos; los grados varían). Funcionan cuando la pantalla dice Levanta la boquilla.", pausedTitle: "Carga en pausa", pausedNotePrepay: "Tu venta sigue abierta. Continúa para seguir cargando hasta tu cantidad prepagada, o termina para cerrar la venta. Lo no usado no se cobrará.", pausedNoteFill: "Tu venta sigue abierta. Continúa para seguir cargando, o termina para cerrar la venta.", resumeFueling: "Continuar cargando", finishSale: "Terminar — Ver recibo", fuelNotePrepay: "La bomba se detiene automáticamente cuando alcanzas tu cantidad prepagada.", fuelNoteFill: "Llenando el tanque... La bomba se detendrá automáticamente cuando tu tanque esté lleno.",
-      receiptAuto: "La bomba se detuvo automáticamente en tu cantidad prepagada. Lo no usado no se cobró.", receiptStopPrepay: "Carga detenida. La cantidad prepagada no usada no se cobró.", receiptFill: "Carga detenida. Se te cobró solo la cantidad cargada.", modePrepay: "Prepago por cantidad", modeFill: "Tanque lleno", langLabel: "English" }
+  const messages = {
+    en: {
+      pump: 'Pump 20', demo: 'Pump simulator', amountStep: 'Amount', payStep: 'Pay', fuelStep: 'Fuel', doneStep: 'Finish',
+      choose: 'How much would you like to spend?', chooseHint: 'Pick an amount and pay right at the pump.',
+      other: 'Other amount', fill: 'Fill tank', inside: 'Pay inside', insideHint: 'Tell the cashier you’re at pump 20.',
+      customLabel: 'Amount in dollars ($1–$200)', customError: 'Enter an amount from $1 to $200, with up to two decimal places.',
+      continue: 'Continue', back: 'Back', tap: 'Tap your card', upTo: 'Up to', simulate: 'Simulate card tap', change: 'Change amount',
+      payHint: 'Your final charge is based on how much fuel you dispense.', grade: 'Select your fuel grade',
+      gradeHint: 'At the pump, lift the nozzle and use the dispenser’s grade buttons. Select a grade below to simulate fueling.',
+      cancel: 'Cancel sale', fueling: 'Fueling', gallons: 'Gallons', remaining: 'Remaining', pause: 'Pause fueling',
+      paused: 'Fueling paused', pauseHint: 'Resume fueling or finish and see your receipt.', resume: 'Resume fueling', finish: 'Finish fueling',
+      receipt: 'Your receipt', charge: 'Simulated charge', unused: 'Unused amount', fuelGrade: 'Fuel grade', done: 'Done',
+      reached: 'You reached your selected amount.', completed: 'Fueling complete.', footer: 'Demo only. Card taps and fuel delivery are simulated.',
+      progress: 'Fueling progress'
+    },
+    es: {
+      pump: 'Bomba 20', demo: 'Simulador de bomba', amountStep: 'Monto', payStep: 'Pagar', fuelStep: 'Cargar', doneStep: 'Finalizar',
+      choose: '¿Cuánto quieres gastar?', chooseHint: 'Elige un monto y paga en la bomba.',
+      other: 'Otro monto', fill: 'Llenar tanque', inside: 'Pagar adentro', insideHint: 'Dile al cajero que estás en la bomba 20.',
+      customLabel: 'Monto en dólares ($1–$200)', customError: 'Ingresa un monto de $1 a $200, con hasta dos decimales.',
+      continue: 'Continuar', back: 'Atrás', tap: 'Acerca tu tarjeta', upTo: 'Hasta', simulate: 'Simular pago', change: 'Cambiar monto',
+      payHint: 'El cargo final depende de cuánto combustible cargues.', grade: 'Selecciona el tipo de combustible',
+      gradeHint: 'En la bomba, levanta la boquilla y usa los botones del dispensador. Elige un tipo abajo para simular la carga.',
+      cancel: 'Cancelar venta', fueling: 'Cargando combustible', gallons: 'Galones', remaining: 'Restante', pause: 'Pausar carga',
+      paused: 'Carga en pausa', pauseHint: 'Reanuda la carga o finaliza para ver el recibo.', resume: 'Reanudar carga', finish: 'Finalizar carga',
+      receipt: 'Tu recibo', charge: 'Cargo simulado', unused: 'Monto sin usar', fuelGrade: 'Tipo de combustible', done: 'Listo',
+      reached: 'Alcanzaste el monto seleccionado.', completed: 'Carga finalizada.', footer: 'Solo demostración. El pago y la carga son simulados.',
+      progress: 'Progreso de la carga'
+    }
   };
+  const grades = [
+    { en: 'Regular 87', es: 'Regular 87', price: 329 },
+    { en: 'Unleaded 88', es: 'Sin plomo 88', price: 319 },
+    { en: 'Premium 93', es: 'Premium 93', price: 389 },
+    { en: 'Diesel', es: 'Diésel', price: 379 }
+  ];
+  const steps = { amount: 0, custom: 0, inside: 0, pay: 1, grade: 2, fuel: 2, paused: 2, receipt: 3 };
+  const byId = id => document.getElementById(id);
+  const money = cents => '$' + (cents / 100).toFixed(2);
+  const sections = document.querySelectorAll('.content section');
+  const stepLabels = document.querySelectorAll('.steps li');
+  let language = 'en';
+  let amountSource = 'amount';
+  let limit = null;
+  let spent = 0;
+  let selectedGrade = grades[0];
+  let timer;
+  const translate = key => messages[language][key];
+  const gallons = () => (spent / selectedGrade.price).toFixed(3);
+  const fillTankDemoLimit = 12550;
 
-  function applyLang() {
-    var dict = T[lang];
-    document.querySelectorAll("[data-i18n]").forEach(function(el) {
-      var k = el.getAttribute("data-i18n");
-      if (dict[k]) el.textContent = dict[k];
+  function go(next) {
+    if (next === 'amount') {
+      byId('custom-form').reset();
+      byId('custom-error').hidden = true;
+      byId('custom-amount').removeAttribute('aria-invalid');
+    }
+    sections.forEach(section => { section.hidden = section.id !== next; });
+    stepLabels.forEach((label, index) => {
+      if (index === steps[next]) label.setAttribute('aria-current', 'step');
+      else label.removeAttribute('aria-current');
     });
-    document.getElementById('lang-label').textContent = dict.langLabel;
-    var el = document.getElementById('edge-lang'); if (el) el.textContent = dict.langLabel;
-    document.getElementById('welcome-lang').textContent = dict.langLabel;
-    document.documentElement.lang = lang;
-    renderPrepayPrompts();
-  }
-  function toggleLang() { lang = (lang === "en") ? "es" : "en"; applyLang(); renderSoftKeys(); }
-
-  function ppg() { var v = parseFloat(document.getElementById('ppg').value); return (Number.isFinite(v) && v >= 1) ? v : 3.29; }
-  function effPPG() { return Math.round((ppg() + gradeOffset) * 100) / 100; }
-  function startExpressPrepay() {
-    expressPrepay = true;
-    go('amount');
-  }
-  function readCard() {
-    if (expressPrepay) toGrade('card');
-    else go('option');
-  }
-  function confirmPrepay() {
-    if (expressPrepay) go('card');
-    else toGrade('confirm');
-  }
-  function renderPrepayPrompts() {
-    var dict = T[lang];
-    document.getElementById('confirm-action').textContent = expressPrepay ? dict.confirmAndPay : dict.confirmStart;
-    document.querySelector('#s-card [data-i18n="cardPromptSub"]').textContent = expressPrepay
-      ? dict.expressCardNote.replace('{amount}', money(limit))
-      : dict.cardPromptSub;
+    renderValues();
+    byId(next).querySelector('h1').focus();
   }
 
-  function toGrade(backTo) { gradeBack = backTo; document.getElementById('grade-back').setAttribute('onclick', "go('" + backTo + "')"); renderGradePrices(); go('grade'); }
-  function renderGradePrices() { document.getElementById('gb-0').textContent = money(ppg()); document.getElementById('gb-88').textContent = money(ppg() - 0.10); document.getElementById('gb-93').textContent = money(ppg() + 0.60); document.getElementById('gb-d').textContent = money(ppg() + 0.50); }
-  function hwGrade(name, offset) { if (currentStep !== 'grade') return; chooseGrade(name, offset); }
-  function chooseGrade(name, offset) { gradeName = name; gradeOffset = offset; startFueling(); }
-  function money(n) { return "$" + n.toFixed(2); }
-  var currentStep = 'welcome';
-  var skActions = {};
-  function skMap() {
-    return {
-      welcome: { R1: [T[lang].expressPrepay, startExpressPrepay], R2: [T[lang].moreOptions, function(){ go('card'); }], R3: [T[lang].payInside, function(){ go('inside'); }], R4: [T[lang].langLabel, toggleLang] },
-      card: { R1: [T[lang].simulateCard, readCard], L4: [T[lang].back, function(){ go(expressPrepay ? 'confirm' : 'welcome'); }] },
-      option: { R1: ["Prepay", function(){ go('amount'); }], R2: ["Fill Tank", function(){ chooseFillTank(); }], R4: [(lang === "en" ? "Español" : "English"), function(){ toggleLang(); }] },
-      amount: { L1: ["$10", function(){ choose(10); }], L2: ["$20", function(){ choose(20); }], L3: ["$30", function(){ choose(30); }], R1: ["$50", function(){ choose(50); }], R2: ["$75", function(){ choose(75); }], R3: ["$100", function(){ choose(100); }], R4: ["Custom", function(){ go('custom'); }], L4: [T[lang].back, function(){ if (expressPrepay) resetAll(); else go('option'); }] },
-      custom: { R1: ["Confirm", function(){ confirmCustom(); }], L4: ["Back", function(){ go('amount'); }] },
-      confirm: { R1: [document.getElementById('confirm-action').textContent, confirmPrepay], L4: ["Back", function(){ go('amount'); }] },
-      filltank: { R1: ["Start", function(){ toGrade('filltank'); }], L4: ["Back", function(){ go('option'); }] },
-      grade: { L4: [T[lang].back, function(){ go(gradeBack); }] },
-      inside: { R1: ["Done", function(){ resetAll(); }] },
-      fueling: { R4: ["Stop", function(){ stopFueling(); }] },
-      paused: { R1: ["Resume", function(){ resumeFueling(); }], R2: ["Finish", function(){ finishPaused(); }] },
-      receiptq: { R1: ["Yes, Print", function(){ go('receipt'); }], R2: ["No", function(){ go('thanks'); }] },
-      thanks: { R1: ["Done", function(){ resetAll(); }] },
-      receipt: { R1: ["Done", function(){ resetAll(); }] }
-    };
+  function renderValues() {
+    const fixedAmount = limit !== null;
+    byId('pay-total').textContent = fixedAmount ? money(limit) : translate('fill');
+    byId('pay-cap').textContent = translate('upTo');
+    byId('pay-cap').hidden = !fixedAmount;
+    byId('pay-hint').textContent = translate('payHint');
+    byId('dispensed').textContent = money(spent);
+    byId('gallons').textContent = gallons();
+    byId('remaining-row').hidden = !fixedAmount;
+    byId('remaining').textContent = fixedAmount ? money(limit - spent) : '';
+    byId('progress').value = spent / (limit ?? fillTankDemoLimit);
+    byId('paused-total').textContent = money(spent);
+    byId('receipt-charge').textContent = money(spent);
+    byId('unused-row').hidden = !fixedAmount;
+    byId('receipt-unused').textContent = fixedAmount ? money(limit - spent) : '';
+    byId('receipt-gallons').textContent = gallons();
+    byId('receipt-grade').textContent = selectedGrade[language];
+    byId('receipt-hint').textContent = translate(fixedAmount && spent === limit ? 'reached' : 'completed');
   }
-  function renderSoftKeys() {
-    var map = skMap()[currentStep] || {};
-    skActions = {};
-    ['L1','L2','L3','L4','R1','R2','R3','R4'].forEach(function(id){
-      var btn = document.getElementById('sk-' + id);
-      if (map[id]) { btn.textContent = ''; btn.title = map[id][0]; btn.setAttribute('aria-label', map[id][0]); btn.classList.remove('off'); skActions[id] = map[id][1]; }
-      else { btn.textContent = '·'; btn.title = ''; btn.removeAttribute('aria-label'); btn.classList.add('off'); }
-      btn.disabled = !map[id];
-    });
+
+  function renderLanguage() {
+    document.documentElement.lang = language;
+    document.querySelectorAll('[data-text]').forEach(element => { element.textContent = translate(element.dataset.text); });
+    const toggle = byId('language');
+    toggle.textContent = language === 'en' ? 'Español' : 'English';
+    toggle.lang = language === 'en' ? 'es' : 'en';
+    byId('progress').setAttribute('aria-label', translate('progress'));
+    byId('grades').replaceChildren(...grades.map(grade => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'grade';
+      button.textContent = grade[language];
+      const price = document.createElement('small');
+      price.textContent = money(grade.price) + ' / gal';
+      button.append(price);
+      button.addEventListener('click', () => {
+        selectedGrade = grade;
+        spent = 0;
+        startFueling();
+      });
+      return button;
+    }));
+    renderValues();
   }
-  function softKey(id) { if (skActions[id]) skActions[id](); }
-  function go(step) { currentStep = step;
-    ['welcome','card','option','amount','custom','confirm','filltank','grade','inside','fueling','paused','receiptq','thanks','receipt'].forEach(function(s){
-      document.getElementById('s-' + s).classList.add('hidden');
-    });
-    document.getElementById('s-' + step).classList.remove('hidden');
-    renderPrepayPrompts();
-    renderSoftKeys();
-  }
-  function choose(amt) {
-    mode = "prepay"; limit = amt;
-    document.getElementById('confirm-amt').textContent = money(amt);
-    go('confirm');
-  }
-  function chooseFillTank() { mode = "filltank"; limit = 0; go('filltank'); }
-  function key(d) { if (customVal.length < 3) { customVal += d; renderEntry(); } }
-  function keyClear() { customVal = ""; renderEntry(); }
-  function keyBack() { customVal = customVal.slice(0, -1); renderEntry(); }
-  function renderEntry() { document.getElementById('entry').textContent = "$" + (customVal === "" ? "0" : customVal); }
-  function confirmCustom() {
-    var v = parseInt(customVal || "0", 10);
-    if (v <= 0) { return; }
-    if (v > 200) { v = 200; }
-    choose(v);
-  }
-  function startFueling() {
+
+  function selectAmount(cents, source) {
+    limit = cents;
+    amountSource = source;
     spent = 0;
-    salePrice = effPPG();
-    beginFueling();
+    go('pay');
   }
-  function resumeFueling() {
-    beginFueling();
+
+  function startFueling() {
+    go('fuel');
+    timer = setInterval(() => {
+      const cap = limit ?? fillTankDemoLimit;
+      spent = Math.min(cap, spent + 55);
+      renderValues();
+      if (spent === cap) stopFueling('receipt');
+    }, 100);
   }
-  function beginFueling() {
-    var isPrepay = (mode === "prepay");
-    document.getElementById('row-prepaid').style.display = isPrepay ? "flex" : "none";
-    document.getElementById('row-remaining').style.display = isPrepay ? "flex" : "none";
-    if (isPrepay) document.getElementById('st-prepaid').textContent = money(limit);
-    document.getElementById('st-grade').textContent = gradeName;
-    document.getElementById('fuel-note').textContent = isPrepay ? T[lang].fuelNotePrepay : T[lang].fuelNoteFill;
-    renderFuel();
-    go('fueling');
-    timer = setInterval(tick, 100);
+
+  function stopFueling(next) {
+    clearInterval(timer);
+    go(next);
   }
-  function tick() {
-    var rate = 0.55;
-    if (mode === "prepay" && limit > 0) {
-      var remaining = limit - spent;
-      if (remaining < 2) rate = 0.12; else if (remaining < 5) rate = 0.28;
-    }
-    spent += rate;
-    if (mode === "prepay" && limit > 0 && spent >= limit) {
-      spent = limit;
-      renderFuel();
-      finishFueling(true);
-      return;
-    }
-    renderFuel();
-  }
-  function renderFuel() {
-    document.getElementById('fuel-amt').textContent = money(spent);
-    document.getElementById('fuel-gal').textContent = (spent / salePrice).toFixed(3);
-    document.getElementById('st-pumped').textContent = money(spent);
-    if (mode === "prepay" && limit > 0) {
-      document.getElementById('st-remaining').textContent = money(Math.max(0, limit - spent));
-      document.getElementById('fuel-bar').style.width = Math.min(100, spent / limit * 100) + "%";
+
+  document.querySelectorAll('[data-go]').forEach(button => {
+    button.addEventListener('click', () => go(button.dataset.go));
+  });
+  document.querySelectorAll('[data-amount]').forEach(button => {
+    button.addEventListener('click', () => selectAmount(Number(button.dataset.amount), 'amount'));
+  });
+  byId('fill').addEventListener('click', () => selectAmount(null, 'amount'));
+  byId('change-amount').addEventListener('click', () => go(amountSource));
+  byId('custom-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const field = byId('custom-amount');
+    const entered = field.value.trim().replace(',', '.');
+    const cents = Math.round(Number(entered) * 100);
+    const valid = /^\d+(\.\d{1,2})?$/.test(entered) && cents >= 100 && cents <= 20000;
+    byId('custom-error').hidden = valid;
+    if (valid) {
+      field.removeAttribute('aria-invalid');
+      selectAmount(cents, 'custom');
     } else {
-      document.getElementById('fuel-bar').style.width = "100%";
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
     }
-  }
-  function stopFueling() {
-    if (timer) { clearInterval(timer); timer = null; }
-    var isPrepay = (mode === "prepay");
-    document.getElementById('p-amt').textContent = money(spent);
-    document.getElementById('p-gal').textContent = (spent / salePrice).toFixed(3);
-    document.getElementById('p-row-remaining').style.display = isPrepay ? "flex" : "none";
-    if (isPrepay) document.getElementById('p-remaining').textContent = money(Math.max(0, limit - spent));
-    document.getElementById('p-note').textContent = isPrepay ? T[lang].pausedNotePrepay : T[lang].pausedNoteFill;
-    go('paused');
-  }
-  function finishPaused() { finishFueling(false); }
-  function finishFueling(auto) {
-    if (timer) { clearInterval(timer); timer = null; }
-    var isPrepay = (mode === "prepay");
-    document.getElementById('r-mode').textContent = isPrepay ? T[lang].modePrepay : T[lang].modeFill;
-    document.getElementById('r-total').textContent = money(spent);
-    document.getElementById('r-gal').textContent = (spent / salePrice).toFixed(3);
-    document.getElementById('r-price').textContent = money(salePrice);
-    document.getElementById('r-grade').textContent = gradeName;
-    document.getElementById('row-auth').style.display = isPrepay ? "flex" : "none";
-    document.getElementById('row-unused').style.display = isPrepay ? "flex" : "none";
-    if (isPrepay) {
-      document.getElementById('r-auth').textContent = money(limit);
-      document.getElementById('r-unused').textContent = money(Math.max(0, limit - spent));
-    }
-    document.getElementById('r-charged').textContent = money(spent);
-    document.getElementById('r-note').textContent = isPrepay
-      ? (auto ? T[lang].receiptAuto : T[lang].receiptStopPrepay)
-      : T[lang].receiptFill;
-    go('receiptq');
-  }
-  function resetAll() { expressPrepay = false; customVal = ""; renderEntry(); spent = 0; limit = 0; mode = "prepay"; gradeName = "Regular 87"; gradeOffset = 0; go('welcome'); }
-  function setClock() { var s = new Date().toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}); document.querySelectorAll('.clock').forEach(function(e){ e.textContent = s; }); }
-  setClock(); setInterval(setClock, 20000);
-  function ppgChange() { renderGradePrices(); }
-  renderGradePrices();
-  applyLang();
-  renderSoftKeys();
+  });
+  byId('pause').addEventListener('click', () => stopFueling('paused'));
+  byId('resume').addEventListener('click', startFueling);
+  byId('finish').addEventListener('click', () => stopFueling('receipt'));
+  byId('language').addEventListener('click', () => {
+    language = language === 'en' ? 'es' : 'en';
+    renderLanguage();
+  });
+  renderLanguage();
+  stepLabels[0].setAttribute('aria-current', 'step');
 </script>
 </body>
 </html>
